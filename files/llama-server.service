@@ -1,0 +1,28 @@
+[Unit]
+Description=llama.cpp server (router mode, OpenAI-compatible API on :8081)
+Documentation=https://github.com/ggml-org/llama.cpp/tree/master/tools/server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=llama
+Group=llama
+SupplementaryGroups=video render
+WorkingDirectory=/opt/llama.cpp
+Environment=LLAMA_CACHE=/opt/llama.cpp/cache
+# Router flags. Per-model settings live in models.ini.
+#   --models-memory-margin: unload least-recently-used models so a new one fits, keeping 1 GiB VRAM free
+#   --sleep-idle-seconds:   free VRAM after 5 min idle
+ExecStart=/opt/llama.cpp/current/llama-server \
+    --host 0.0.0.0 --port 8081 \
+    --models-preset /opt/llama.cpp/models.ini \
+    --models-max 3 \
+    --models-memory-margin 1024 \
+    --sleep-idle-seconds 300
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

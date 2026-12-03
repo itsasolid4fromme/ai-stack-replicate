@@ -1,0 +1,22 @@
+# /etc/default/h3-video  -- settings for h3_video_server.py (sudo systemctl restart h3-video after editing)
+# Model files (Sakura GGUFs: abliterated Qwen3-VL-32B encoder + pruned FL2VA denoiser, both Q4_K_M)
+#H3_MODEL_DIR=/opt/sdcpp/models/minimax-h3
+#H3_DIFFUSION=/opt/sdcpp/models/minimax-h3/Sakura-MiniMax-H3-FL2VA-Pruned-Q4_K_M-11.71GiB.gguf
+#H3_LLM=/opt/sdcpp/models/minimax-h3/Sakura-MiniMax-H3-TextEncoder-Uncensored-Q4_K_M-14.05GiB.gguf
+# Memory placement: denoiser + VAEs in RAM (staged to VRAM), 14 GiB encoder streamed from disk, keep 1 GiB VRAM free
+# sd-cli = /opt/sdcpp/current/sd-cli -> master-1098-b521db4-cuda (built from source with /opt/sdcpp/src/build-cuda.sh).
+# CUDA + SageAttention benchmarked 2026-11-14: 26-33% faster than the Vulkan prebuilt, same output quality.
+# Vulkan fallback: set H3_SD_CLI=/opt/sdcpp/master-1098-b521db4/sd-cli and remove --sage-attn (CUDA-only).
+H3_EXTRA_ARGS="--offload-to-cpu --params-backend te=disk --max-vram -1 --sage-attn"
+# Limits per sd-cli pass (pixels per frame, frames on the 17k+5 grid at 24 fps: 22 39 56 73 90 ... 243 (10.1 s) ... 362 (15.1 s, H3 native max))
+H3_MAX_PIXELS=921600
+H3_MAX_FRAMES=362
+# Long videos are chained passes (each starts on the last frame of the previous pass), joined with a crossfade.
+# Whole video after crossfades: 1448 frames = ~60 s (4 x 362 - 3 x 6). Crossfade 6 frames = 0.25 s (1 = near hard cut).
+H3_MAX_TOTAL_FRAMES=1448
+H3_XFADE_FRAMES=6
+#H3_MAX_SEGMENTS=12
+# 480p timings (2026-11-14): 10 s pass 194 s, 15 s pass 304 s -> 60 s video ~21 min. Timeout is per pass.
+H3_JOB_TIMEOUT_S=3600
+#H3_MAX_STEPS=30
+#H3_JOB_TTL_HOURS=24

@@ -1,0 +1,21 @@
+[Unit]
+Description=MiniMax-H3 text-to-audio-video job server (stable-diffusion.cpp, 127.0.0.1:8190, used by Open WebUI)
+After=network-online.target llama-server.service comfyui.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=sdcpp
+Group=sdcpp
+SupplementaryGroups=video render
+WorkingDirectory=/opt/sdcpp/h3-video
+EnvironmentFile=-/etc/default/h3-video
+StateDirectory=h3-video
+ExecStart=/usr/bin/python3 -u /opt/sdcpp/h3-video/h3_video_server.py
+Restart=on-failure
+RestartSec=5
+KillMode=control-group
+TimeoutStopSec=20
+
+[Install]
+WantedBy=multi-user.target

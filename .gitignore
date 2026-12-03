@@ -1,0 +1,6 @@
+# export-payload.sh scratch
+payload.new/
+payload.old/
+manifests/models.tsv.new
+*.tmp
+__pycache__/

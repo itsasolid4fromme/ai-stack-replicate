@@ -1,0 +1,169 @@
+{
+ "name": "Qwen-Image 2.1 Turbo uncensored (GGUF encoder)",
+ "default_ratio": "1:1",
+ "multiple": 32,
+ "megapixels": 1.0,
+ "inputs": {
+  "prompt": [
+   [
+    "5",
+    "prompt"
+   ]
+  ],
+  "width": [
+   [
+    "6",
+    "width"
+   ]
+  ],
+  "height": [
+   [
+    "6",
+    "height"
+   ]
+  ],
+  "seed": [
+   [
+    "14",
+    "noise_seed"
+   ]
+  ]
+ },
+ "workflow": {
+  "1": {
+   "class_type": "UNETLoader",
+   "inputs": {
+    "unet_name": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+    "weight_dtype": "default"
+   }
+  },
+  "2": {
+   "class_type": "QwenImage21Cache",
+   "inputs": {
+    "model": [
+     "1",
+     0
+    ],
+    "device": "auto",
+    "dtype": "default"
+   }
+  },
+  "3": {
+   "class_type": "CLIPLoaderGGUFQwen3VL",
+   "inputs": {
+    "clip_name": "Qwen-Image-2.1-Turbo-Uncensored-Q8_0.gguf",
+    "vision_name": "qwen3vl_8b_vision_bf16.safetensors",
+    "type": "qwen_image"
+   }
+  },
+  "4": {
+   "class_type": "VAELoader",
+   "inputs": {
+    "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+   }
+  },
+  "5": {
+   "class_type": "TextEncodeQwenImage21",
+   "inputs": {
+    "clip": [
+     "3",
+     0
+    ],
+    "prompt": "",
+    "negative_prompt": "",
+    "resolution": 1024
+   }
+  },
+  "6": {
+   "class_type": "EmptyLatentImage",
+   "inputs": {
+    "width": 1024,
+    "height": 1024,
+    "batch_size": 1
+   }
+  },
+  "12": {
+   "class_type": "ManualSigmas",
+   "inputs": {
+    "sigmas": "1.0, 0.978453, 0.95418, 0.926626, 0.89508, 0.845148, 0.704534, 0.414568, 0"
+   }
+  },
+  "13": {
+   "class_type": "KSamplerSelect",
+   "inputs": {
+    "sampler_name": "euler"
+   }
+  },
+  "14": {
+   "class_type": "RandomNoise",
+   "inputs": {
+    "noise_seed": 0
+   }
+  },
+  "15": {
+   "class_type": "CFGGuider",
+   "inputs": {
+    "model": [
+     "2",
+     0
+    ],
+    "positive": [
+     "5",
+     0
+    ],
+    "negative": [
+     "5",
+     1
+    ],
+    "cfg": 1.0
+   }
+  },
+  "7": {
+   "class_type": "SamplerCustomAdvanced",
+   "inputs": {
+    "noise": [
+     "14",
+     0
+    ],
+    "guider": [
+     "15",
+     0
+    ],
+    "sampler": [
+     "13",
+     0
+    ],
+    "sigmas": [
+     "12",
+     0
+    ],
+    "latent_image": [
+     "6",
+     0
+    ]
+   }
+  },
+  "8": {
+   "class_type": "VAEDecode",
+   "inputs": {
+    "samples": [
+     "7",
+     0
+    ],
+    "vae": [
+     "4",
+     0
+    ]
+   }
+  },
+  "9": {
+   "class_type": "PreviewImage",
+   "inputs": {
+    "images": [
+     "8",
+     0
+    ]
+   }
+  }
+ }
+}

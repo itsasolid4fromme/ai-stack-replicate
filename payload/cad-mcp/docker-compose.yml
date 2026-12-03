@@ -1,0 +1,25 @@
+# /opt/cad-mcp - OpenSCAD MCP server for Open WebUI.  Start: docker compose up -d --build
+services:
+  cad-mcp:
+    build: .
+    image: cad-mcp:1.0.0
+    container_name: cad-mcp
+    restart: unless-stopped
+    network_mode: host          # listens on :8770; reaches the llama router on 127.0.0.1:8081
+    env_file: .env              # CAD_MCP_TOKEN, CAD_PUBLIC_URL, ...
+    volumes:
+      - ./data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:size=2g,mode=1777
+    mem_limit: 8g
+    cpus: 8
+    pids_limit: 512
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

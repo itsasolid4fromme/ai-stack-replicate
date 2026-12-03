@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__ · CAD viewer</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f4f5f7; --panel:rgba(255,255,255,.92); --fg:#1d2330; --muted:#5d6675; --line:#d9dde4; --accent:#2f6fde; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#16181d; --panel:rgba(30,33,40,.92); --fg:#e6e8ec; --muted:#9aa3b2; --line:#343944; --accent:#6b9bff; } }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); font:14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #stage { position:fixed; inset:0; }
+  #panel { position:fixed; top:12px; left:12px; max-width:min(360px, calc(100vw - 24px)); background:var(--panel); border:1px solid var(--line);
+           border-radius:10px; padding:12px 14px; backdrop-filter:blur(6px); box-shadow:0 2px 12px rgba(0,0,0,.08); }
+  h1 { font-size:16px; margin:0 0 2px; font-weight:600; }
+  .muted { color:var(--muted); font-size:12px; }
+  .dims { font-size:20px; font-weight:600; margin:6px 0 2px; font-variant-numeric:tabular-nums; }
+  .row { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  a.btn, button { appearance:none; border:1px solid var(--line); background:transparent; color:var(--fg); border-radius:7px; padding:5px 10px;
+                  font:inherit; font-size:13px; cursor:pointer; text-decoration:none; }
+  a.btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  a.btn:hover, button:hover { border-color:var(--accent); }
+  button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  #params { margin-top:8px; font-size:12px; color:var(--muted); word-break:break-word; }
+  #status { position:fixed; bottom:12px; left:50%; transform:translateX(-50%); color:var(--muted); font-size:13px; }
+  #flat { display:none; position:fixed; inset:0; align-items:center; justify-content:center; }
+  #flat img { max-width:92vw; max-height:86vh; border-radius:8px; border:1px solid var(--line); background:#fff; }
+  details summary { cursor:pointer; color:var(--muted); font-size:12px; margin-top:8px; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "/static/three/build/three.module.js", "three/addons/": "/static/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="stage"></div>
+<div id="flat"><img alt="preview"></div>
+<div id="panel">
+  <h1 id="name"></h1>
+  <div class="muted" id="sub"></div>
+  <div class="dims" id="dims"></div>
+  <div class="muted" id="stats"></div>
+  <div class="row" id="downloads"></div>
+  <div class="row" id="views"></div>
+  <details><summary>Parameters</summary><div id="params"></div></details>
+</div>
+<div id="status">Loading…</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { ThreeMFLoader } from 'three/addons/loaders/3MFLoader.js';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+
+const DATA = /*__DATA__*/null;
+const $ = (id) => document.getElementById(id);
+const fmt = (x) => (Math.round(x * 100) / 100).toString();
+const status = (t) => { $('status').textContent = t || ''; };
+
+$('name').textContent = DATA.name || 'model';
+$('sub').textContent = `${DATA.dims}D model · ${DATA.id}` + (DATA.created ? ' · ' + new Date(DATA.created * 1000).toLocaleString() : '');
+const size = (DATA.bbox && DATA.bbox.size) || [];
+$('dims').textContent = size.length ? size.map(fmt).join(' × ') + ' mm' : '';
+const st = [];
+if (DATA.facets) st.push(`${DATA.facets.toLocaleString()} facets`);
+if (DATA.volume_mm3) st.push(`${(DATA.volume_mm3 / 1000).toFixed(2)} cm³ ≈ ${Math.round(DATA.volume_mm3 / 1000 * 1.24)} g PLA`);
+if (DATA.manifold === true) st.push('manifold ✓'); else if (DATA.manifold === false) st.push('not manifold ⚠');
+$('stats').textContent = st.join(' · ');
+$('params').textContent = DATA.params || 'none';
+
+const order = ['stl', '3mf', 'svg', 'dxf', 'pdf', 'obj', 'scad'];
+for (const ext of order) {
+  if (!DATA.files[ext]) continue;
+  const a = document.createElement('a');
+  a.className = 'btn' + (ext === 'stl' || ext === 'svg' ? ' primary' : '');
+  a.href = DATA.files[ext] + (ext === 'scad' ? '?dl=1' : '');
+  a.textContent = ext.toUpperCase();
+  a.setAttribute('download', '');
+  $('downloads').appendChild(a);
+}
+
+if (DATA.dims !== 3) {
+  $('flat').style.display = 'flex';
+  $('flat').querySelector('img').src = DATA.preview;
+  status('');
+} else {
+  const stage = $('stage');
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  stage.appendChild(renderer.domElement);
+  const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(dark ? 0x16181d : 0xf4f5f7);
+
+  const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 100000);
+  camera.up.set(0, 0, 1);
+  scene.add(new THREE.HemisphereLight(0xffffff, dark ? 0x30343c : 0xb9c0cc, 1.6));
+  const key = new THREE.DirectionalLight(0xffffff, 1.6);
+  camera.add(key); key.position.set(0.4, 0.6, 1);
+  scene.add(camera);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+
+  let model = null, wire = false, radius = 50;
+  const center = new THREE.Vector3();
+
+  function frame(dir) {
+    const d = (dir || new THREE.Vector3(1, -1.6, 1.1)).clone().normalize();
+    const dist = radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.15;
+    camera.position.copy(center).addScaledVector(d, dist);
+    camera.near = dist / 200; camera.far = dist * 50; camera.updateProjectionMatrix();
+    controls.target.copy(center); controls.update();
+  }
+
+  function addModel(obj) {
+    model = obj;
+    obj.traverse((o) => {
+      if (!o.isMesh) return;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      o.material = mats.map((m) => {
+        const c = (m && m.color) ? m.color.clone() : new THREE.Color(0x3f8fa8);
+        const white = c.r > 0.98 && c.g > 0.98 && c.b > 0.98 && !(m && m.vertexColors);
+        return new THREE.MeshStandardMaterial({
+          color: white ? 0x3f8fa8 : c, vertexColors: !!(m && m.vertexColors), roughness: 0.55, metalness: 0.05,
+          side: THREE.DoubleSide, flatShading: true,
+        });
+      });
+      if (o.material.length === 1) o.material = o.material[0];
+    });
+    scene.add(obj);
+    const box = new THREE.Box3().setFromObject(obj);
+    box.getCenter(center);
+    radius = Math.max(box.getSize(new THREE.Vector3()).length() / 2, 1);
+    const span = Math.max(box.max.x - box.min.x, box.max.y - box.min.y);
+    const step = span > 300 ? 50 : span > 100 ? 10 : span > 20 ? 5 : 1;
+    const gsize = Math.ceil((span * 1.6) / (step * 10)) * step * 10;
+    const grid = new THREE.GridHelper(gsize, gsize / step, dark ? 0x4a5060 : 0xaab2bf, dark ? 0x2a2e36 : 0xdde1e7);
+    grid.rotation.x = Math.PI / 2;
+    grid.position.set(Math.round(center.x / step) * step, Math.round(center.y / step) * step, Math.min(0, box.min.z));
+    scene.add(grid);
+    const axes = new THREE.AxesHelper(Math.max(step * 2, radius * 0.25));
+    axes.position.z = Math.min(0, box.min.z) + 0.01;
+    scene.add(axes);
+    frame();
+    status('drag = rotate · right-drag = pan · wheel = zoom');
+    setTimeout(() => status(''), 5000);
+  }
+
+  function loadSTL() {
+    new STLLoader().load(DATA.files.stl, (geo) => {
+      addModel(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x3f8fa8, flatShading: true })));
+    }, undefined, (e) => status('Could not load the model: ' + e));
+  }
+  if (DATA.files['3mf']) {
+    new ThreeMFLoader().load(DATA.files['3mf'], (obj) => {
+      let tris = 0; obj.traverse((o) => { if (o.isMesh) tris++; });
+      tris ? addModel(obj) : (DATA.files.stl ? loadSTL() : status('Empty model'));
+    }, undefined, () => DATA.files.stl ? loadSTL() : status('Could not load the model'));
+  } else if (DATA.files.stl) loadSTL();
+
+  const views = { Iso: [1, -1.6, 1.1], Front: [0, -1, 0.0001], Right: [1, 0, 0.0001], Top: [0, -0.0001, 1], Back: [0, 1, 0.0001], Bottom: [0, -0.0001, -1] };
+  for (const [label, v] of Object.entries(views)) {
+    const b = document.createElement('button'); b.textContent = label;
+    b.onclick = () => frame(new THREE.Vector3(...v));
+    $('views').appendChild(b);
+  }
+  const wb = document.createElement('button'); wb.textContent = 'Wireframe';
+  wb.onclick = () => {
+    wire = !wire; wb.classList.toggle('on', wire);
+    model && model.traverse((o) => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { m.wireframe = wire; }); });
+  };
+  $('views').appendChild(wb);
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+  renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+# Where every weight file comes from. tools/build_manifest.py turns this into models.tsv
+# (pinned commit, sha256 and size per file, checked against the files on the source server).
+#
+# component | destination path on the new machine | HF repo | path in repo | revision (empty = current main)
+# repo "-" = not downloadable: built by install.sh (or copied with --seed-from).
+#
+# Left out on purpose:
+#   qwen3.8-27b (Qwen3.8-27B-UD-Q5_K_XL + MTP + mmproj): only the -pooled preset used it.
+#   ComfyUI z_image_turbo_bf16 + qwen_3_4b: downloaded on ubusrv but no Open WebUI model uses them.
+#   ComfyUI flux-uncensored-merged-fp8: renders the same as flux-lustly (shauray's "merge" already contains Lustly).
+
+# ---------------------------------------------------------------- llama.cpp router (/opt/llama.cpp/models)
+llama|/opt/llama.cpp/models/qwen3-coder-30b/Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf|unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF|Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf|
+llama|/opt/llama.cpp/models/qwen3-coder-30b-abliterated/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated.i1-Q4_K_M.gguf|mradermacher/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated-i1-GGUF|Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated.i1-Q4_K_M.gguf|1fa96afc
+llama|/opt/llama.cpp/models/qwen2.5-coder-7b/qwen2.5-coder-7b-instruct-q4_k_m.gguf|Qwen/Qwen2.5-Coder-7B-Instruct-GGUF|qwen2.5-coder-7b-instruct-q4_k_m.gguf|
+llama|/opt/llama.cpp/models/opencoder-8b/OpenCoder-8B-Instruct-Q4_K_M.gguf|bartowski/OpenCoder-8B-Instruct-GGUF|OpenCoder-8B-Instruct-Q4_K_M.gguf|
+llama|/opt/llama.cpp/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf|bartowski/Llama-3.2-3B-Instruct-GGUF|Llama-3.2-3B-Instruct-Q4_K_M.gguf|
+llama|/opt/llama.cpp/models/qwen3-14b/Qwen3-14B-Q4_K_M.gguf|Qwen/Qwen3-14B-GGUF|Qwen3-14B-Q4_K_M.gguf|
+llama|/opt/llama.cpp/models/gemma4-12b/gemma-4-12b-it-Q4_K_M.gguf|unsloth/gemma-4-12b-it-GGUF|gemma-4-12b-it-Q4_K_M.gguf|
+llama|/opt/llama.cpp/models/gemma4-12b/mmproj-F16.gguf|unsloth/gemma-4-12b-it-GGUF|mmproj-F16.gguf|
+llama|/opt/llama.cpp/models/gemma4-12b/mtp-gemma-4-12b-it-Q8_0.gguf|unsloth/gemma-4-12b-it-GGUF|MTP/mtp-gemma-4-12b-it-Q8_0.gguf|
+llama|/opt/llama.cpp/models/gemma3-12b/gemma-3-12b-it-Q4_K_M.gguf|ggml-org/gemma-3-12b-it-GGUF|gemma-3-12b-it-Q4_K_M.gguf|
+llama|/opt/llama.cpp/models/gemma3-12b/mmproj-model-f16.gguf|ggml-org/gemma-3-12b-it-GGUF|mmproj-model-f16.gguf|
+llama|/opt/llama.cpp/models/llama3.2-1b/Llama-3.2-1B-Instruct-Q8_0.gguf|bartowski/Llama-3.2-1B-Instruct-GGUF|Llama-3.2-1B-Instruct-Q8_0.gguf|
+llama|/opt/llama.cpp/models/deepseek-r1-14b/DeepSeek-R1-Distill-Qwen-14B-Q4_K_M.gguf|unsloth/DeepSeek-R1-Distill-Qwen-14B-GGUF|DeepSeek-R1-Distill-Qwen-14B-Q4_K_M.gguf|
+llama|/opt/llama.cpp/models/deepseek-r1-abliterated-14b/DeepSeek-R1-Distill-Qwen-14B-abliterated-v2.i1-Q4_K_M.gguf|mradermacher/DeepSeek-R1-Distill-Qwen-14B-abliterated-v2-i1-GGUF|DeepSeek-R1-Distill-Qwen-14B-abliterated-v2.i1-Q4_K_M.gguf|
+llama|/opt/llama.cpp/models/qwen-image-pe-heretic/Qwen-Image-2.1-PE-T2I-Heretic-Q8_0.gguf|darrellbest/Qwen-Image-2.1-PE-T2I-Heretic-GGUF|Qwen-Image-2.1-PE-T2I-Heretic-Q8_0.gguf|
+llama|/opt/llama.cpp/models/qwen-image-pe-heretic/system_prompt.txt|darrellbest/Qwen-Image-2.1-PE-T2I-Heretic-GGUF|system_prompt.txt|
+llama|/opt/llama.cpp/models/llama3.3-8b-abliterated/SicariusSicariiStuff_Llama-3.3-8B-Instruct-128K_Abliterated-Q8_0.gguf|bartowski/SicariusSicariiStuff_Llama-3.3-8B-Instruct-128K_Abliterated-GGUF|SicariusSicariiStuff_Llama-3.3-8B-Instruct-128K_Abliterated-Q8_0.gguf|
+llama|/opt/llama.cpp/models/dark-champion-8x3b/L3.2-8X3B-MOE-Dark-Champion-Inst-18.4B-uncen-ablit_D_AU-Q4_k_m.gguf|DavidAU/Llama-3.2-8X3B-MOE-Dark-Champion-Instruct-uncensored-abliterated-18.4B-GGUF|L3.2-8X3B-MOE-Dark-Champion-Inst-18.4B-uncen-ablit_D_AU-Q4_k_m.gguf|
+llama|/opt/llama.cpp/models/qwen2.5-coder-7b-abliterated/Qwen2.5-Coder-7B-Instruct-abliterated-Q8_0.gguf|bartowski/Qwen2.5-Coder-7B-Instruct-abliterated-GGUF|Qwen2.5-Coder-7B-Instruct-abliterated-Q8_0.gguf|
+llama|/opt/llama.cpp/models/qwen2.5-coder-7b-heretic/Qwen2.5-Coder-7B-Instruct-heretic-Q8_0.gguf|saidutta69/Qwen2.5-Coder-7B-Instruct-heretic|Qwen2.5-Coder-7B-Instruct-heretic-Q8_0.gguf|
+llama|/opt/llama.cpp/models/qwen2.5-coder-14b-jbliterated/Qwen2.5-Coder-14B-Instruct-Jbliterated-Q4_K_M.gguf|ApolloRaines/Qwen2.5-Coder-14B-Instruct-Jbliterated|Qwen2.5-Coder-14B-Instruct-Jbliterated-Q4_K_M.gguf|
+llama|/opt/llama.cpp/models/qwen2.5-coder-0.5b-uncensored/Qwen2.5-Coder-0.5B-Instruct-Uncensored-Q8_0.gguf|SelfCode/Qwen2.5-Coder-0.5B-Instruct-Uncensored|Qwen2.5-Coder-0.5B-Instruct-Uncensored-Q8_0.gguf|
+llama|/opt/llama.cpp/models/qwen3-coder-next-abliterated/huihui-ai_Qwen3-Coder-Next-abliterated-IQ3_XXS.gguf|bartowski/huihui-ai_Qwen3-Coder-Next-abliterated-GGUF|huihui-ai_Qwen3-Coder-Next-abliterated-IQ3_XXS.gguf|
+llama|/opt/llama.cpp/models/qwen3.8-27b-coder390-abliterated/Huihui-Qwen3.8-27B-Coder390-EfficientThink-abliterated.VAL-APEX-I-MiniPlus-V3.gguf|IsValorum/Huihui-Qwen3.8-27B-Coder390-EfficientThink-abliterated-VAL-APEX-I-MiniPlus-V3-GGUF|Huihui-Qwen3.8-27B-Coder390-EfficientThink-abliterated.VAL-APEX-I-MiniPlus-V3.gguf|
+llama|/opt/llama.cpp/models/qwen3.8-27b-coder390-abliterated/mmproj-model-Q8_0.gguf|IsValorum/Huihui-Qwen3.8-27B-Coder390-EfficientThink-abliterated-VAL-APEX-I-MiniPlus-V3-GGUF|mmproj-model-Q8_0.gguf|
+llama|/opt/llama.cpp/models/qwen3.8-27b-fable-coder/Qwen3.8-27B-TurboFCFusion-735-882-Here-Uncen-NEO-CODER-MAX-MTP-Q4_K_M.gguf|DavidAU/Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NEO-CODER-MAX-MTP-GGUF|Qwen3.8-27B-TurboFCFusion-735-882-Here-Uncen-NEO-CODER-MAX-MTP-Q4_K_M.gguf|
+llama|/opt/llama.cpp/models/qwen3.8-27b-fable-coder/mmproj-F16.gguf|DavidAU/Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NEO-CODER-MAX-MTP-GGUF|mmproj-F16.gguf|
+llama|/opt/llama.cpp/models/mistral-nemo-12b-heretic/Mistral-Nemo-2407-12B-Thinking-Claude-Gemini-GPT5.2-Uncensored-HERETIC.Q6_K.gguf|mradermacher/Mistral-Nemo-2407-12B-Thinking-Claude-Gemini-GPT5.2-Uncensored-HERETIC-GGUF|Mistral-Nemo-2407-12B-Thinking-Claude-Gemini-GPT5.2-Uncensored-HERETIC.Q6_K.gguf|
+llama|/opt/llama.cpp/models/gemma3-27b-heretic/Gemma-3-27b-it-Uncensored-HERETIC-Gemini-Deep-Reasoning.Q4_K_M.gguf|mradermacher/Gemma-3-27b-it-Uncensored-HERETIC-Gemini-Deep-Reasoning-GGUF|Gemma-3-27b-it-Uncensored-HERETIC-Gemini-Deep-Reasoning.Q4_K_M.gguf|
+llama|/opt/llama.cpp/models/gemma3-27b-heretic/Gemma-3-27b-it-Uncensored-HERETIC-Gemini-Deep-Reasoning.mmproj-f16.gguf|mradermacher/Gemma-3-27b-it-Uncensored-HERETIC-Gemini-Deep-Reasoning-GGUF|Gemma-3-27b-it-Uncensored-HERETIC-Gemini-Deep-Reasoning.mmproj-f16.gguf|
+llama|/opt/llama.cpp/models/qwen3-vl-32b-heretic/Qwen3-VL-32B-Gemini-Heretic-Uncensored-Thinking.Q4_K_M.gguf|mradermacher/Qwen3-VL-32B-Gemini-Heretic-Uncensored-Thinking-GGUF|Qwen3-VL-32B-Gemini-Heretic-Uncensored-Thinking.Q4_K_M.gguf|
+llama|/opt/llama.cpp/models/qwen3-vl-32b-heretic/Qwen3-VL-32B-Gemini-Heretic-Uncensored-Thinking.mmproj-f16.gguf|mradermacher/Qwen3-VL-32B-Gemini-Heretic-Uncensored-Thinking-GGUF|Qwen3-VL-32B-Gemini-Heretic-Uncensored-Thinking.mmproj-f16.gguf|
+llama|/opt/llama.cpp/models/qwen2.5-vl-7b-caption-it/Qwen2.5-VL-7B-Abliterated-Caption-it.Q8_0.gguf|mradermacher/Qwen2.5-VL-7B-Abliterated-Caption-it-GGUF|Qwen2.5-VL-7B-Abliterated-Caption-it.Q8_0.gguf|
+llama|/opt/llama.cpp/models/qwen2.5-vl-7b-caption-it/Qwen2.5-VL-7B-Abliterated-Caption-it.mmproj-f16.gguf|mradermacher/Qwen2.5-VL-7B-Abliterated-Caption-it-GGUF|Qwen2.5-VL-7B-Abliterated-Caption-it.mmproj-f16.gguf|
+llama|/opt/llama.cpp/models/deepseek-v4-pro-qwen3.5-9b-heretic/DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic.Q8_0.gguf|mradermacher/DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic-GGUF|DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic.Q8_0.gguf|
+llama|/opt/llama.cpp/models/deepseek-v4-pro-qwen3.5-9b-heretic/DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic.mmproj-f16.gguf|mradermacher/DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic-GGUF|DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic.mmproj-f16.gguf|
+llama|/opt/llama.cpp/models/ornith-1.5-9b-obliterated/Ornith-1.5-9B-OBLITERATED-Q8_0.gguf|OBLITERATUS/Ornith-1.5-9B-OBLITERATED|Ornith-1.5-9B-OBLITERATED-Q8_0.gguf|
+llama|/opt/llama.cpp/models/ornith-1.5-9b-obliterated/mmproj-Ornith-1.5-9B-bf16.gguf|OBLITERATUS/Ornith-1.5-9B-OBLITERATED|mmproj-Ornith-1.5-9B-bf16.gguf|
+llama|/opt/llama.cpp/models/qwen2.5-coder-14b-abliterated/Qwen2.5-Coder-14B-Instruct-abliterated-Q5_K_M.gguf|bartowski/Qwen2.5-Coder-14B-Instruct-abliterated-GGUF|Qwen2.5-Coder-14B-Instruct-abliterated-Q5_K_M.gguf|
+llama|/opt/llama.cpp/models/qwythos-9b-mythos/Qwythos-9B-Claude-Mythos-5-1M-MTP-Q8_0.gguf|empero-ai/Qwythos-9B-Claude-Mythos-5-1M-GGUF|Qwythos-9B-Claude-Mythos-5-1M-MTP-Q8_0.gguf|5cebd89d
+llama|/opt/llama.cpp/models/qwythos-9b-mythos/mmproj-Qwythos-9B-Claude-Mythos-5-1M-F16.gguf|empero-ai/Qwythos-9B-Claude-Mythos-5-1M-GGUF|mmproj-Qwythos-9B-Claude-Mythos-5-1M-F16.gguf|5cebd89d
+llama|/opt/llama.cpp/models/qwythos-9b-mythos-heretic/Qwythos-9B-Claude-Mythos-5-1M-uncensored-heretic-Q8_0.gguf|llmfan46/Qwythos-9B-Claude-Mythos-5-1M-uncensored-heretic-GGUF|Qwythos-9B-Claude-Mythos-5-1M-uncensored-heretic-Q8_0.gguf|5a91ab33
+llama|/opt/llama.cpp/models/qwythos-9b-mythos-heretic/Qwythos-9B-Claude-Mythos-5-1M-uncensored-heretic-mmproj-BF16.gguf|llmfan46/Qwythos-9B-Claude-Mythos-5-1M-uncensored-heretic-GGUF|Qwythos-9B-Claude-Mythos-5-1M-uncensored-heretic-mmproj-BF16.gguf|5a91ab33
+llama|/opt/llama.cpp/models/gemma4-26b-a4b/gemma-4-26B-A4B-it-UD-IQ3_XXS.gguf|unsloth/gemma-4-26B-A4B-it-GGUF|gemma-4-26B-A4B-it-UD-IQ3_XXS.gguf|
+llama|/opt/llama.cpp/models/gemma4-26b-a4b/mtp-gemma-4-26B-A4B-it.gguf|unsloth/gemma-4-26B-A4B-it-GGUF|mtp-gemma-4-26B-A4B-it.gguf|
+
+# ---------------------------------------------------------------- ComfyUI image models (/opt/comfyui/ComfyUI/models)
+# qwen-image (chatrlabs uncensored) + Qwen-Image 2.1 shared VAE / text encoder
+comfyui|/opt/comfyui/ComfyUI/models/diffusion_models/qwen-image-2.1-step90000-FP8-comfy.safetensors|chatrlabs/Qwen-Image-2.1-Uncensored-Omni-Quantized|qwen-image-2.1-step90000-FP8-comfy.safetensors|
+comfyui|/opt/comfyui/ComfyUI/models/vae/qwen_image_2.1_vae_bf16.safetensors|Comfy-Org/Qwen-Image-2.1|vae/qwen_image_2.1_vae_bf16.safetensors|aacf31a6d48e707f352ecba714cee0680da3479b
+comfyui|/opt/comfyui/ComfyUI/models/text_encoders/qwen3vl_8b_int8_convrot.safetensors|Comfy-Org/Qwen-Image-2.1|text_encoders/qwen3vl_8b_int8_convrot.safetensors|aacf31a6d48e707f352ecba714cee0680da3479b
+# krea2
+comfyui|/opt/comfyui/ComfyUI/models/vae/qwenImageVAE_BF16.safetensors|Quiho/Krea2_NSFW_Uncensored_Complete|qwenImageVAE_BF16.safetensors|
+comfyui|/opt/comfyui/ComfyUI/models/text_encoders/qwen3VL4BAbliteratedComfyui_FP8.safetensors|Quiho/Krea2_NSFW_Uncensored_Complete|qwen3VL4BAbliteratedComfyui_FP8.safetensors|
+comfyui|/opt/comfyui/ComfyUI/models/diffusion_models/moodyKrea2Mix_v3-Global-FP8.safetensors|Quiho/Krea2_NSFW_Uncensored_Complete|moodyKrea2Mix_v3-Global-FP8.safetensors|
+# moss-nsfw
+comfyui|/opt/comfyui/ComfyUI/models/vae/flux2-vae.safetensors|Comfy-Org/Flux-2-Klein-9B|split_files/vae/flux2-vae.safetensors|
+comfyui|/opt/comfyui/ComfyUI/models/loras/MOSS-Image-NSFW-Uncensored-LoRA-ComfyUI.safetensors|axiomofmind/Moss-image-nsfw-uncensored-lora|MOSS-Image-NSFW-Uncensored-LoRA-ComfyUI.safetensors|5f24e258ebb2a7d8aa77ee4940504dd57b54d5b9
+comfyui|/opt/comfyui/ComfyUI/models/text_encoders/qwen3.5_9b_int8_convrot.safetensors|Comfy-Org/MOSS-Image|text_encoders/qwen3.5_9b_int8_convrot.safetensors|2929efe3cdd506c0a430bcfca70a9a8d805cc095
+comfyui|/opt/comfyui/ComfyUI/models/diffusion_models/moss_image_sft_bf16.safetensors|Comfy-Org/MOSS-Image|diffusion_models/moss_image_sft_bf16.safetensors|2929efe3cdd506c0a430bcfca70a9a8d805cc095
+# flux-lustly
+comfyui|/opt/comfyui/ComfyUI/models/loras/flux_lustly-ai_v1.safetensors|lustlyai/Flux_Lustly.ai_Uncensored_nsfw_v1|flux_lustly-ai_v1.safetensors|f3d088d9b3ecbcb7fd24dac5154b7d8391fbd309
+comfyui|/opt/comfyui/ComfyUI/models/text_encoders/clip_l.safetensors|comfyanonymous/flux_text_encoders|clip_l.safetensors|6af2a98e3f615bdfa612fbd85da93d1ed5f69ef5
+comfyui|/opt/comfyui/ComfyUI/models/text_encoders/t5xxl_fp8_e4m3fn_scaled.safetensors|comfyanonymous/flux_text_encoders|t5xxl_fp8_e4m3fn_scaled.safetensors|6af2a98e3f615bdfa612fbd85da93d1ed5f69ef5
+comfyui|/opt/comfyui/ComfyUI/models/diffusion_models/flux1-dev-fp8-e4m3fn.safetensors|Kijai/flux-fp8|flux1-dev-fp8-e4m3fn.safetensors|2ef6f85f9f4b94634f995ba0bfa84fd3ab865c1d
+comfyui|/opt/comfyui/ComfyUI/models/vae/ae.safetensors|Comfy-Org/Z-Image-Turbo|split_files/vae/ae.safetensors|
+# qwen-image-turbo
+comfyui|/opt/comfyui/ComfyUI/models/text_encoders/Qwen-Image-2.1-Turbo-Uncensored-Q8_0.gguf|AtomicChat/Qwen-Image-2.1-Turbo-Uncensored-GGUF|Qwen-Image-2.1-Turbo-Uncensored-Q8_0.gguf|881a778e306c44920e42536def3e52c3a3ecc7cd
+comfyui|/opt/comfyui/ComfyUI/models/diffusion_models/qwen_image_2.1_turbo_int8_convrot.safetensors|Comfy-Org/Qwen-Image-2.1|diffusion_models/qwen_image_2.1_turbo_int8_convrot.safetensors|aacf31a6d48e707f352ecba714cee0680da3479b
+comfyui|/opt/comfyui/ComfyUI/models/text_encoders/qwen3vl_8b_vision_bf16.safetensors|-|vision tower (model.visual.*) extracted from text_encoders/qwen3vl_8b_int8_convrot.safetensors|
+# flux2-klein-uncensored
+comfyui|/opt/comfyui/ComfyUI/models/text_encoders/flux2-klein-9b-uncensored-text-encoder-q2_k.gguf|QiE2035/flux2-klein-9b-uncensored-text-encoder-Q2_K-GGUF|flux2-klein-9b-uncensored-text-encoder-q2_k.gguf|0dbca2a758f7c8aa40abbb0363b9cafd1bafecb5
+comfyui|/opt/comfyui/ComfyUI/models/diffusion_models/flux-2-klein-base-9b-bucket-uncensored.safetensors|darknight9121/FLUX.2-klein-base-9B-bucket-uncensored|flux-2-klein-base-9b.safetensors|3bfbda10423059381f3cdfdc9ffb6f037083d64a
+# qwen-image-edit-uncensored
+comfyui|/opt/comfyui/ComfyUI/models/text_encoders/Qwen2.5-VL-7B-Instruct-mmproj-f16.gguf|ChrisColeTech/qwen-image-edit-uncensored-GGUF|split/text_encoders/Qwen2.5-VL-7B-Instruct-mmproj-f16.gguf|e457782c5687631f44e457134d7bbbb7daf6f072
+comfyui|/opt/comfyui/ComfyUI/models/text_encoders/Qwen2.5-VL-7B-Instruct-q4_0.gguf|ChrisColeTech/qwen-image-edit-uncensored-GGUF|split/text_encoders/Qwen2.5-VL-7B-Instruct-q4_0.gguf|e457782c5687631f44e457134d7bbbb7daf6f072
+comfyui|/opt/comfyui/ComfyUI/models/diffusion_models/qwen-image-edit-2511-uncensored-Q4_K_M.gguf|ChrisColeTech/qwen-image-edit-uncensored-GGUF|split/diffusion_models/qwen-image-edit-2511-uncensored-Q4_K_M.gguf|e457782c5687631f44e457134d7bbbb7daf6f072
+# 3D Angle (anyangle_3d pipe)
+comfyui|/opt/comfyui/ComfyUI/models/loras/QI2.1_AnyAngle.safetensors|lilylilith/QI_2.1_AnyAngle|QI2.1_AnyAngle.safetensors|5c8b4c8e05ba6328d54bf8d34ec724fef5a414ae
+comfyui|/opt/comfyui/ComfyUI/models/vae/triposplat_flux2-vae.safetensors|VAST-AI/TripoSplat|vae/flux2-vae.safetensors|56a96e603204ec410c4da60c13ea4fa09a2169a9
+comfyui|/opt/comfyui/ComfyUI/models/background_removal/birefnet.safetensors|Comfy-Org/BiRefNet|background_removal/birefnet.safetensors|884af709e9b795d89dafbf97f29c8d6a2386f5c6
+comfyui|/opt/comfyui/ComfyUI/models/vae/triposplat_vae_decoder_fp16.safetensors|VAST-AI/TripoSplat|vae/triposplat_vae_decoder_fp16.safetensors|56a96e603204ec410c4da60c13ea4fa09a2169a9
+comfyui|/opt/comfyui/ComfyUI/models/diffusion_models/triposplat_fp16.safetensors|VAST-AI/TripoSplat|diffusion_models/triposplat_fp16.safetensors|56a96e603204ec410c4da60c13ea4fa09a2169a9
+comfyui|/opt/comfyui/ComfyUI/models/clip_vision/dino_v3_vit_h.safetensors|VAST-AI/TripoSplat|clip_vision/dino_v3_vit_h.safetensors|56a96e603204ec410c4da60c13ea4fa09a2169a9
+comfyui|/opt/comfyui/ComfyUI/models/diffusion_models/qwen_image_2.1_int8_convrot.safetensors|Comfy-Org/Qwen-Image-2.1|diffusion_models/qwen_image_2.1_int8_convrot.safetensors|aacf31a6d48e707f352ecba714cee0680da3479b
+
+# ---------------------------------------------------------------- MiniMax-H3 video (/opt/sdcpp/models/minimax-h3)
+h3|/opt/sdcpp/models/minimax-h3/minimax_h3_audio_vae_fp32.safetensors|webmp3/Sakura-MiniMax-H3-GGUF|minimax_h3_audio_vae_fp32.safetensors|
+h3|/opt/sdcpp/models/minimax-h3/minimax_h3_video_vae_fp16.safetensors|webmp3/Sakura-MiniMax-H3-GGUF|minimax_h3_video_vae_fp16.safetensors|
+h3|/opt/sdcpp/models/minimax-h3/Sakura-MiniMax-H3-FL2VA-Pruned-Q4_K_M-11.71GiB.gguf|webmp3/Sakura-MiniMax-H3-GGUF|Sakura-MiniMax-H3-FL2VA-Pruned-Q4_K_M-11.71GiB.gguf|
+h3|/opt/sdcpp/models/minimax-h3/Sakura-MiniMax-H3-TextEncoder-Uncensored-Q4_K_M-14.05GiB.gguf|webmp3/Sakura-MiniMax-H3-Uncensored-GGUF|Sakura-MiniMax-H3-TextEncoder-Uncensored-Q4_K_M-14.05GiB.gguf|
+h3|/opt/sdcpp/models/minimax-h3/LICENSE-MiniMax-H3|webmp3/Sakura-MiniMax-H3-Uncensored-GGUF|LICENSE|
+h3|/opt/sdcpp/models/minimax-h3/NOTICE-Sakura|webmp3/Sakura-MiniMax-H3-Uncensored-GGUF|NOTICE|

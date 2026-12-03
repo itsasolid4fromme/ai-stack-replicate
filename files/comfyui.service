@@ -1,0 +1,22 @@
+[Unit]
+Description=ComfyUI (image generation, :8188)
+Documentation=https://github.com/comfyanonymous/ComfyUI
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=comfyui
+Group=comfyui
+SupplementaryGroups=video render
+WorkingDirectory=/opt/comfyui/ComfyUI
+Environment=HOME=/opt/comfyui
+# --disable-smart-memory: move models out of VRAM after each job so llama-server can use the GPU.
+# --disable-pinned-memory: ComfyUI 0.45 otherwise page-locks offloaded models (up to ~90% of RAM), which froze ubusrv.
+ExecStart=/opt/comfyui/venv/bin/python main.py --listen 0.0.0.0 --port 8188 --disable-smart-memory --disable-pinned-memory
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

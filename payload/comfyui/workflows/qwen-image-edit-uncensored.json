@@ -1,0 +1,291 @@
+{
+ "name": "Qwen-Image-Edit 2511 Uncensored (GGUF)",
+ "default_ratio": "1:1",
+ "multiple": 16,
+ "megapixels": 1.0,
+ "inputs": {
+  "prompt": [
+   [
+    "4",
+    "prompt"
+   ]
+  ],
+  "width": [
+   [
+    "6",
+    "width"
+   ]
+  ],
+  "height": [
+   [
+    "6",
+    "height"
+   ]
+  ],
+  "seed": [
+   [
+    "7",
+    "seed"
+   ]
+  ]
+ },
+ "workflow": {
+  "1": {
+   "class_type": "UnetLoaderGGUF",
+   "inputs": {
+    "unet_name": "qwen-image-edit-2511-uncensored-Q4_K_M.gguf"
+   }
+  },
+  "2": {
+   "class_type": "CLIPLoaderGGUF",
+   "inputs": {
+    "clip_name": "Qwen2.5-VL-7B-Instruct-q4_0.gguf",
+    "type": "qwen_image"
+   }
+  },
+  "3": {
+   "class_type": "VAELoader",
+   "inputs": {
+    "vae_name": "qwenImageVAE_BF16.safetensors"
+   }
+  },
+  "4": {
+   "class_type": "TextEncodeQwenImageEditPlus",
+   "inputs": {
+    "clip": [
+     "2",
+     0
+    ],
+    "prompt": "",
+    "vae": [
+     "3",
+     0
+    ]
+   }
+  },
+  "5": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "clip": [
+     "2",
+     0
+    ],
+    "text": ""
+   }
+  },
+  "6": {
+   "class_type": "EmptySD3LatentImage",
+   "inputs": {
+    "width": 1024,
+    "height": 1024,
+    "batch_size": 1
+   }
+  },
+  "7": {
+   "class_type": "KSampler",
+   "inputs": {
+    "seed": 0,
+    "steps": 4,
+    "cfg": 1.0,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "denoise": 1.0,
+    "model": [
+     "1",
+     0
+    ],
+    "positive": [
+     "4",
+     0
+    ],
+    "negative": [
+     "5",
+     0
+    ],
+    "latent_image": [
+     "6",
+     0
+    ]
+   }
+  },
+  "8": {
+   "class_type": "VAEDecode",
+   "inputs": {
+    "samples": [
+     "7",
+     0
+    ],
+    "vae": [
+     "3",
+     0
+    ]
+   }
+  },
+  "9": {
+   "class_type": "PreviewImage",
+   "inputs": {
+    "images": [
+     "8",
+     0
+    ]
+   }
+  }
+ },
+ "edit": {
+  "inputs": {
+   "prompt": [
+    [
+     "4",
+     "prompt"
+    ]
+   ],
+   "seed": [
+    [
+     "7",
+     "seed"
+    ]
+   ],
+   "image": [
+    [
+     "20",
+     "image"
+    ]
+   ],
+   "megapixels": [
+    [
+     "21",
+     "megapixels"
+    ]
+   ]
+  },
+  "workflow": {
+   "1": {
+    "class_type": "UnetLoaderGGUF",
+    "inputs": {
+     "unet_name": "qwen-image-edit-2511-uncensored-Q4_K_M.gguf"
+    }
+   },
+   "2": {
+    "class_type": "CLIPLoaderGGUF",
+    "inputs": {
+     "clip_name": "Qwen2.5-VL-7B-Instruct-q4_0.gguf",
+     "type": "qwen_image"
+    }
+   },
+   "3": {
+    "class_type": "VAELoader",
+    "inputs": {
+     "vae_name": "qwenImageVAE_BF16.safetensors"
+    }
+   },
+   "4": {
+    "class_type": "TextEncodeQwenImageEditPlus",
+    "inputs": {
+     "clip": [
+      "2",
+      0
+     ],
+     "prompt": "",
+     "vae": [
+      "3",
+      0
+     ],
+     "image1": [
+      "21",
+      0
+     ]
+    }
+   },
+   "5": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+     "clip": [
+      "2",
+      0
+     ],
+     "text": ""
+    }
+   },
+   "7": {
+    "class_type": "KSampler",
+    "inputs": {
+     "seed": 0,
+     "steps": 8,
+     "cfg": 1.0,
+     "sampler_name": "euler",
+     "scheduler": "simple",
+     "denoise": 1.0,
+     "model": [
+      "1",
+      0
+     ],
+     "positive": [
+      "4",
+      0
+     ],
+     "negative": [
+      "5",
+      0
+     ],
+     "latent_image": [
+      "22",
+      0
+     ]
+    }
+   },
+   "8": {
+    "class_type": "VAEDecode",
+    "inputs": {
+     "samples": [
+      "7",
+      0
+     ],
+     "vae": [
+      "3",
+      0
+     ]
+    }
+   },
+   "9": {
+    "class_type": "PreviewImage",
+    "inputs": {
+     "images": [
+      "8",
+      0
+     ]
+    }
+   },
+   "20": {
+    "class_type": "LoadImage",
+    "inputs": {
+     "image": ""
+    }
+   },
+   "21": {
+    "class_type": "ImageScaleToTotalPixels",
+    "inputs": {
+     "image": [
+      "20",
+      0
+     ],
+     "upscale_method": "lanczos",
+     "megapixels": 1.0,
+     "resolution_steps": 16
+    }
+   },
+   "22": {
+    "class_type": "VAEEncode",
+    "inputs": {
+     "pixels": [
+      "21",
+      0
+     ],
+     "vae": [
+      "3",
+      0
+     ]
+    }
+   }
+  }
+ }
+}
